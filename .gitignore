@@ -1,4 +1,5 @@
 .private/
+packages/*/LICENSE-*
 node_modules/
 dist/
 coverage/

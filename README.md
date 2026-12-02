@@ -1,33 +1,29 @@
-# <package-name>
+# discord-mcp-cli
 
-> <package-description>
+> Discord operations from the command line and MCP, with bot, user and webhook auth.
 
-[![npm](https://img.shields.io/npm/v/<package-name>)](https://www.npmjs.com/package/<package-name>)
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/<package-repo>/ci.yml?branch=main)](<package-git>/actions)
-[![GitHub](https://img.shields.io/github/license/<package-repo>)](<package-git>/blob/main/LICENSE)
-[![Node](https://img.shields.io/node/v/<package-name>)](https://www.npmjs.com/package/<package-name>)
+[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main)](https://github.com/otnc/discord-mcp-cli/actions)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-## Install
+> [!WARNING]
+> This project is under early development. Nothing is published to npm yet.
 
-```sh
-npm install <package-name>
-```
+## Packages
 
-## Usage
+| Package | Description |
+| --- | --- |
+| [`@djsk/discord-cli`](./packages/cli) | `discord-cli` command |
+| [`@djsk/discord-mcp`](./packages/mcp) | `discord-mcp` MCP server (stdio and Streamable HTTP) |
 
-<!-- Replace with a real usage example. -->
+Both share a private core that talks to the Discord REST API directly, without a Discord library. The core is bundled into each package and is not published.
 
-```ts
-import { greet } from '<package-name>'
-```
+## User tokens
+
+Automating a user account (a "selfbot") is against Discord's Terms of Service and can get the account banned. User profiles stay disabled until you opt in explicitly, and you use them at your own risk.
 
 ## Requirements
 
 - Node.js >= 22
-
-## Features
-
-<!-- Some description ... -->
 
 ## Contributing
 
@@ -35,4 +31,9 @@ Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
 
 ## License
 
-Distributed under the [<package-license> License](./LICENSE).
+Licensed under either of
+
+- [Apache License, Version 2.0](./LICENSE-APACHE)
+- [MIT License](./LICENSE-MIT)
+
+at your option.

@@ -1,0 +1,44 @@
+{
+  "name": "@djsk/discord-mcp",
+  "version": "0.0.0",
+  "description": "MCP server for Discord operations, with bot, user and webhook auth",
+  "keywords": [
+    "discord",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "homepage": "https://github.com/otnc/discord-mcp-cli/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/otnc/discord-mcp-cli/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/otnc/discord-mcp-cli.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT OR Apache-2.0",
+  "author": "otoneko. (https://github.com/otnc)",
+  "type": "module",
+  "bin": {
+    "discord-mcp": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@djsk/discord-mcp-cli-core": "workspace:*",
+    "tsdown": "catalog:"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@djsk/discord-mcp-cli-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Raw REST core, gateway client and auth profiles shared by discord-cli and discord-mcp",
+  "license": "MIT OR Apache-2.0",
+  "author": "otoneko. (https://github.com/otnc)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

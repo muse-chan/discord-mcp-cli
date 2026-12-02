@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+expected=${TAG#v}
 if [[ $RETRY == true ]]; then
-  expected=${TAG#v}
   tagged=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
   if [[ $tagged != "$(git rev-parse HEAD)" ]]; then
     git switch --detach "$tagged"
     echo 'changed_ref=true' >> "$GITHUB_OUTPUT"
   fi
-  if [[ $(node -p 'require("./package.json").version') != "$expected" ]]; then
-    echo "package.json at $TAG does not match the tag." >&2
-    exit 1
-  fi
+  for manifest in package.json packages/*/package.json; do
+    if [[ $(node -p "require('./$manifest').version") != "$expected" ]]; then
+      echo "$manifest at $TAG does not match the tag." >&2
+      exit 1
+    fi
+  done
 else
-  npm version "$TAG" --no-git-tag-version --allow-same-version --ignore-scripts
+  pnpm --recursive --include-workspace-root exec npm pkg set "version=$expected"
 fi

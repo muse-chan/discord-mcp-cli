@@ -64,8 +64,8 @@ export function selectVersion({ current, tags, version, preid = '', distTag = ''
 }
 
 function main() {
-  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
-  if (pkg.private) throw new Error('Run template setup before publishing.')
+  // Every package shares one version, so the published CLI stands in for all of them.
+  const pkg = JSON.parse(readFileSync('packages/cli/package.json', 'utf8'))
   const tags = execFileSync('git', ['tag', '--list', 'v*'], { encoding: 'utf8' }).trim().split('\n')
   const selected = selectVersion({
     current: pkg.version,
