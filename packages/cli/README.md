@@ -1,6 +1,6 @@
 # @djsk/discord-cli
 
-> Discord operations from the command line, with bot, user, webhook and OAuth2 auth.
+> Discord operations from the command line, with bot, webhook and OAuth2 auth.
 
 > [!WARNING]
 > This package is under early development. Nothing is published to npm yet.
@@ -55,9 +55,9 @@ Every MCP tool has a command named by a noun and a verb, such as `message send` 
 
 `gateway` stays connected and stores what the profile receives in a SQLite file: messages with edits and deletions applied, and other events except presence, typing and `READY`. The file is `discord-mcp-cli/gateway/<profile>.sqlite` under `%LOCALAPPDATA%` on Windows or `$XDG_STATE_HOME` (`~/.local/state`) elsewhere. The `inbox` and `interaction` commands and their MCP tools read it, so keep the daemon running for the same profile while you use them. Rows older than `--retention-days` (7) are deleted, and `--jsonl <path>` also appends every event to a file. `inbox status` shows whether the daemon is connected; a daemon that has written nothing for 90 seconds, for example because it was killed, shows as stopped.
 
-Both reconnect on their own, resuming the session where Discord allows, and stop with an error when reconnecting cannot help, such as for a rejected token. A bot identifies with the guilds, guild message, DM and reaction intents and message content, or with `--intents`. Message content is privileged: switch on Message Content Intent in the Developer Portal, or pass intents without it. A user profile identifies like the web client in Chrome.
+Both reconnect on their own, resuming the session where Discord allows, and stop with an error when reconnecting cannot help, such as for a rejected token. A bot identifies with the guilds, guild message, DM and reaction intents and message content, or with `--intents`. Message content is privileged: switch on Message Content Intent in the Developer Portal, or pass intents without it. A user profile connects the way the official client does, which is part of why it is fragile and not recommended (see [Profiles](#profiles)).
 
-The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. `interaction autocomplete` asks a bot for the choices it suggests for an option being typed, and `interaction submit-modal` fills in and submits the modal a bot last opened in a channel. Discord ties an interaction to a Gateway session, so they refuse to send unless the daemon is connected.
+The interaction commands exist only for user profiles, which are not recommended (see [Profiles](#profiles)). They click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. `interaction autocomplete` asks a bot for the choices it suggests for an option being typed, and `interaction submit-modal` fills in and submits the modal a bot last opened in a channel. Discord ties an interaction to a Gateway session, so they refuse to send unless the daemon is connected.
 
 ## Profiles
 
@@ -88,7 +88,7 @@ An `oauth` profile holds an OAuth2 access token and sends it as `Authorization: 
 `"allowedGuilds"` and `"allowedChannels"` list the guild and channel IDs that may be reached. With either set, `rest` checks the path before sending it: `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths must point inside the lists, and other paths are refused. A channel also allows its threads, and a category allows its channels. Webhook profiles are not checked. The MCP server reads the same lists.
 
 > [!CAUTION]
-> Automating a user account breaks Discord's Terms of Service and can get the account banned. User profiles (`"type": "user"`) stay disabled until you set `"acceptUserTokenRisk": true` in the config or pass `--accept-user-token-risk`. You use them at your own risk.
+> User profiles (`"type": "user"`) automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned. **They are not recommended** and are unstable, since they rely on Discord's unofficial client API; they work only as a byproduct of the bot implementation. They stay disabled until you set `"acceptUserTokenRisk": true` in the config or pass `--accept-user-token-risk`, and you use them entirely at your own risk. Use a bot account instead.
 
 See the [discord-mcp-cli repository](https://github.com/otnc/discord-mcp-cli#readme) for details.
 

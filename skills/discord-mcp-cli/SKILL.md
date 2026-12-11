@@ -1,6 +1,6 @@
 ---
 name: discord-mcp-cli
-description: Operate Discord through the discord-mcp MCP server or the discord-cli command, with bot, user or webhook profiles. Use when reading or sending Discord messages, managing threads, pins, members, roles, channels, invites, events, webhooks, emojis, stickers, AutoMod rules or voice, reading the audit log, moderating a guild, or setting up either tool.
+description: Operate Discord through the discord-mcp MCP server or the discord-cli command, with bot or webhook profiles. Use when reading or sending Discord messages, managing threads, pins, members, roles, channels, invites, events, webhooks, emojis, stickers, AutoMod rules or voice, reading the audit log, moderating a guild, or setting up either tool.
 ---
 
 # discord-mcp-cli
@@ -21,12 +21,12 @@ This skill covers how to choose between them and use them safely. Run `discord-c
 
 ## Profiles
 
-A profile is a bot token, a user token, a webhook URL or an OAuth2 access token, named in the config file. Every MCP tool takes an optional `profile` argument. For the CLI, use `--profile` or `-p`.
+A profile is a bot token, a webhook URL or an OAuth2 access token, named in the config file. User tokens can be named too, but user profiles are not recommended (see Safety rules). Every MCP tool takes an optional `profile` argument. For the CLI, use `--profile` or `-p`.
 
 | Profile | Can do | Cannot do |
 | --- | --- | --- |
 | bot | Act in guilds it was added to, and DM users who share a guild | See message content in others' messages without the Message Content intent; list members without the Server Members intent |
-| user | Everything the account can see | Count on the member tools, which Discord may refuse for user accounts; many actions trigger CAPTCHAs |
+| user | What the account itself can do | Be used within Discord's rules: automating a user account breaks the Terms of Service and can get it banned; member tools may be refused, and many actions trigger CAPTCHAs |
 | webhook | Send to its channel, and get, edit or delete its own messages | Read history, react, or do anything else |
 | oauth | Read what the user who authorized the OAuth2 access token granted in its scopes, and set their role connection | Act in guilds or send messages; connect to the Gateway |
 
@@ -35,7 +35,7 @@ The server only exposes tools that work with its default profile type. If a tool
 ## Safety rules
 
 - Do not ask for or print tokens. They live in the config file or environment, never in tool arguments.
-- User profiles automate a personal account, which breaks Discord's Terms of Service and can get it banned. They stay disabled until the user opts in with `acceptUserTokenRisk` or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. Never enable this for the user.
+- User profiles automate a personal account, which breaks Discord's Terms of Service and can get it banned. They stay disabled until the user opts in with `acceptUserTokenRisk` or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. Never enable this for the user, and do not suggest a user profile as a workaround when a bot profile cannot do something. But if the user explicitly asks to use a user profile, that is their decision: once they have opted in themselves, follow their instruction instead of switching them to a bot account.
 - Friend requests, group DMs and joining guilds with `discord_accept_invite` are what Discord watches most for spam. Do them only when the user asked, one at a time.
 - Billing, gift and quest tools that change something, such as `discord_redeem_gift_code` or `discord_cancel_subscription`, ask the person through the MCP client before anything is sent. A client that cannot show the question makes them fail. Do not look for another way to run them.
 - A `CaptchaRequiredError` means Discord wants a human. Tell the user to do that action once in the official client. Do not try to solve or bypass the CAPTCHA.
@@ -64,7 +64,7 @@ Start a discussion in a thread:
 1. Call `discord_create_thread` with `channel_id`, `name` and `message_id`, to start the thread from that message.
 2. Call `discord_send_message` with the thread ID as `channel_id`.
 
-DM a user (bot or user profile):
+DM a user:
 
 1. `discord_open_dm` with `user_id` returns a DM channel.
 2. `discord_send_message` to that channel's `id`.
@@ -88,5 +88,5 @@ discord-cli rest GET /guilds/123456789012345678/integrations --profile bot-main
 - `discord-cli setup` adds a profile to the config file. Let the user run it in their own terminal: it asks for the credential at a hidden prompt, and the token must not pass through you. Without a terminal it takes `--type`, `--profile` and `--token-env` and only records the variable name.
 - `discord-cli doctor` checks the config file, the selected profile and the connection.
 - `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed. `discord-cli serve` takes the same options and starts the server itself.
-- Toolsets beyond `default` are opt-in: `moderation`, `guild-admin`, `channels-admin`, `threads`, `message-extras`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state`, `soundboard`, `stage`, `audit-log`, `guild-membership` and `join-requests`. Bot profiles also have `applications` (the application, its commands and emojis), `monetization` (entitlements and SKU subscriptions), `interaction-responses` (answering interactions the bot receives) and `social-sdk` (lobbies and provisional accounts of the Discord Social SDK). `oauth2` is for OAuth2 profiles: the token's authorization, the user's member object in a guild, their entitlements and their role connection; bot profiles get its authorization, public key and user info tools. User profiles also have `user-relationships`, `user-dms`, `user-profile`, `user-read-states`, `user-billing`, `user-gifts`, `user-quests`, `user-settings`, `user-saved-messages`, `user-connections` and `user-sessions`. They are enabled with `DISCORD_TOOLSETS`. docs/tools.md in the repository lists the tools of each.
+- Toolsets beyond `default` are opt-in: `moderation`, `guild-admin`, `channels-admin`, `threads`, `message-extras`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state`, `soundboard`, `stage`, `audit-log`, `guild-membership` and `join-requests`. Bot profiles also have `applications` (the application, its commands and emojis), `monetization` (entitlements and SKU subscriptions), `interaction-responses` (answering interactions the bot receives) and `social-sdk` (lobbies and provisional accounts of the Discord Social SDK). `oauth2` is for OAuth2 profiles: the token's authorization, the user's member object in a guild, their entitlements and their role connection; bot profiles get its authorization, public key and user info tools. User profiles, which are not recommended, also have `user-relationships`, `user-dms`, `user-profile`, `user-read-states`, `user-billing`, `user-gifts`, `user-quests`, `user-settings`, `user-saved-messages`, `user-connections` and `user-sessions`. They are enabled with `DISCORD_TOOLSETS`. docs/tools.md in the repository lists the tools of each.
 - `inbox` and `interactions` read what `discord-cli gateway` receives, so they work only while that daemon runs for the same profile on the same machine. `inbox` reads received messages and events: `discord_inbox_messages` with `to_me` lists DMs, mentions and replies, and passing back its `cursor` as `after` returns only newer ones. `discord_gateway_status` says whether the daemon is connected. `interactions` is for user profiles: `discord_click_button`, `discord_choose_select_options` and `discord_run_slash_command` use a bot's components and commands, and report whether the interaction succeeded. When the bot answers with a modal, the result holds its components; `discord_submit_modal` fills it in by each input's custom_id. `discord_autocomplete_command` returns the choices a bot suggests for the option marked `focused: true`. The bot's reply arrives as a message in `discord_inbox_messages`.
