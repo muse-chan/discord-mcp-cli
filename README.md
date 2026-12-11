@@ -5,9 +5,6 @@
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main)](https://github.com/otnc/discord-mcp-cli/actions)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-> [!WARNING]
-> This project is under early development. Nothing is published to npm yet.
-
 ## Packages
 
 | Package | Description |
@@ -29,9 +26,35 @@ Both share a private core that talks to the Discord REST API directly, without a
 npx skills add otnc/discord-mcp-cli
 ```
 
-## User tokens (not recommended)
+## Profiles
 
-This project is built for bot accounts, webhooks and OAuth2. **User profiles are not recommended.** They automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned, and the unofficial client API they rely on can change or break at any time. They work only because the bot implementation happens to make them possible, and are kept in working order as a byproduct of it — nothing more. They stay disabled until you accept the risk explicitly, and you use them entirely at your own risk.
+Both tools authenticate with a named profile from a shared config file. Profile selection, the config file format and the `allowedGuilds` / `allowedChannels` limits are covered in the [cli README](./packages/cli#profiles). The MCP server reads the same file.
+
+### Bot tokens
+
+The intended way to use either tool. Create an application in the [Discord developer portal](https://discord.com/developers/applications), add a bot to it, and invite the bot to your guild. A bot acts in the guilds it was added to, can DM users who share a guild, and connects to the Gateway for events.
+
+Run `discord-cli setup` to write a profile into the config file, or skip the file and set `DISCORD_BOT_TOKEN`. Reading message content and listing members need the Message Content and Server Members intents, enabled in the developer portal.
+
+### Webhooks
+
+A webhook profile holds a webhook URL and can send messages to its channel, and edit or delete its own messages. It cannot read anything. Enough for notifications, and it needs no bot account.
+
+### OAuth2
+
+An OAuth2 profile holds an access token and sends it as `Authorization: Bearer`. It acts for the user who authorized the token, within the scopes granted: reading their guilds and connections, setting their role connection, and the other commands of the `oauth2` toolset. It cannot act in guilds, send messages, or connect to the Gateway. Access tokens expire, usually after a week, and are not refreshed.
+
+### User tokens (not recommended)
+
+> [!CAUTION]
+> This project is built for bot accounts, webhooks and OAuth2. **User profiles are not recommended.** They automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned, and the unofficial client API they rely on can change or break at any time. They work only because the bot implementation happens to make them possible, and are kept in working order as a byproduct of it, nothing more. They stay disabled until you accept the risk explicitly, and you use them entirely at your own risk.
+
+<details>
+<summary>How user profiles work</summary>
+
+A user profile is enabled per profile with `"acceptUserTokenRisk": true` in the config file, or with `--accept-user-token-risk` on the CLI and `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1` for the MCP server. It unlocks the `user-*` toolsets and `interactions` in [`docs/tools.md`](./docs/tools.md), which work only with a user profile. Profile setup is covered in the [cli](./packages/cli) and [mcp](./packages/mcp) READMEs.
+
+</details>
 
 ## Requirements
 
