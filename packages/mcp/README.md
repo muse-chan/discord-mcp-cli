@@ -1,6 +1,6 @@
 # @djsk/discord-mcp
 
-> MCP server for Discord operations, with bot, user, webhook and OAuth2 auth.
+> MCP server for Discord operations, with bot, webhook and OAuth2 auth.
 
 > [!WARNING]
 > This package is under early development.
@@ -97,7 +97,7 @@ The server exposes the tools of the enabled toolsets that work with the type of 
 
 The member tools and `discord_list_active_threads` have not been tried with a user token yet. Discord may refuse them for a user account, since the official client gets members over the Gateway.
 
-Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
+Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. Automating a user account breaks Discord's Terms of Service, so user profiles are not recommended; see the warning at the end of this README. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
 
 Tools marked confirmed ask a person before sending anything. The server asks through MCP elicitation, so these tools only work in clients that support it; anywhere else they fail without a request. `discord-cli` asks on the terminal, or needs `--yes` when it is not run interactively. Buying things is not supported yet.
 
@@ -114,7 +114,7 @@ Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the
 `discord_send_message` and `discord_execute_webhook` accept up to 20000 characters and send content over 2000 characters as several messages, split at line breaks with code blocks kept intact.
 
 > [!CAUTION]
-> Automating a user account breaks Discord's Terms of Service and can get the account banned. User profiles (`"type": "user"`) stay disabled until you set `"acceptUserTokenRisk": true` in the config or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. You use them at your own risk.
+> User profiles (`"type": "user"`) automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned. **They are not recommended** and are unstable, since they rely on Discord's unofficial client API; they work only as a byproduct of the bot implementation. They stay disabled until you set `"acceptUserTokenRisk": true` in the config or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`, and you use them entirely at your own risk. Use a bot account instead.
 
 See the [discord-mcp-cli repository](https://github.com/otnc/discord-mcp-cli#readme) for details.
 
